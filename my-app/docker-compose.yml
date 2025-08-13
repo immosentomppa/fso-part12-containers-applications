@@ -1,0 +1,23 @@
+services:
+  app:
+    image: myapp-frontend
+    build:
+      context: ./myapp-frontend
+      dockerfile: Dockerfile
+    container_name: myapp-frontend
+  server:
+    image: myapp-backend
+    build:
+      context: ./myapp-backend
+      dockerfile: Dockerfile
+    container_name: myapp-backend
+  nginx:
+    image: nginx:1.20.1
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - 8080:80
+    container_name: myapp-reverse-proxy-prod
+    depends_on:
+      - app
+      - server

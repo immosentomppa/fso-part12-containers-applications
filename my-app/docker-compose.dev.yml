@@ -1,0 +1,25 @@
+services:
+  app:
+    image: phonebook-frontend-dev
+    build:
+      context: ./myapp-frontend # The context will pick this directory as the "build context"
+      dockerfile: dev.Dockerfile # This will simply tell which dockerfile to read
+    volumes:
+      - ./myapp-frontend/:/usr/src/app # The path can be relative, so ./ is enough to say "the same location as the docker-compose.yml"
+  server:
+    image: phonebook-backend-dev
+    build:
+      context: ./myapp-backend # The context will pick the backend directory as the "build context"
+      dockerfile: dev.Dockerfile # This will simply tell which dockerfile to read
+    volumes:
+      - ./myapp-backend/:/usr/src/app # The path can be relative, so ./backend/ is enough to say "the backend directory"
+  nginx:
+    image: nginx:1.20.1
+    volumes:
+      - ./nginx.dev.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - 8080:80
+    container_name: myapp-reverse-proxy
+    depends_on:
+      - app # wait for the frontend container to be started
+      - server
